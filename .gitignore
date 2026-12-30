@@ -1,7 +1,23 @@
 ﻿key/
+Display Driver Control/
 Desktop/target/
 Ouput files/Driver Installer/driver/
 Ouput files/Driver Installer/target/
 Ouput files/*.exe
 Ouput files/*.apk
 Ouput files/LICENSE
+key/
+Display Driver Control/
+Desktop/target/
+
+Ouput files/Driver Installer/driver/
+Ouput files/Driver Installer/target/
+Ouput files/*.exe
+Ouput files/*.apk
+Ouput files/LICENSE
+
+GPDisplay Driver/.vs/
+GPDisplay Driver/certs/
+GPDisplay Driver/x64/
+GPDisplay Driver/GPDisplayDriver/x64/
+GPDisplay Driver/**/*.user
