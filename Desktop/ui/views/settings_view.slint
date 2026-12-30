@@ -1,0 +1,481 @@
+import { AppColors } from "../theme/colors.slint";
+
+export component SettingsView inherits Rectangle {
+    in property <string> current-version: "0.1.0";
+    in-out property <bool> run-at-startup: false;
+    in property <string> update-status: "";
+    in property <bool> update-available: false;
+    in property <bool> downloaded-ready: false;
+    in property <bool> is-downloading: false;
+    in property <float> download-progress: 0.0;
+    in property <[string]> pc-notes: [];
+    in property <[string]> driver-notes: [];
+    in property <bool> notes-has-more: false;
+    in-out property <bool> notes-expanded: false;
+    in property <bool> any-streaming: false;
+    in property <string> developer-name: "Ganith Pasindu";
+    in property <string> developer-role: "Developer";
+    in property <string> website-url: "https://ganithpasindu.github.io/FloatScreen/";
+
+    callback back-to-main();
+    callback toggle-run-at-startup(bool);
+    callback check-update();
+    callback download-update();
+    callback install-silent-update();
+    callback request-reset-all();
+    callback open-website();
+
+    background: AppColors.bg-app;
+
+    Flickable {
+        width: parent.width;
+        height: parent.height;
+        content-height: root-col.preferred-height;
+
+        root-col := VerticalLayout {
+            width: parent.width;
+            padding: 16px;
+            spacing: 12px;
+
+            // Header
+            HorizontalLayout {
+                height: 34px;
+                spacing: 10px;
+                alignment: start;
+
+                Rectangle {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 8px;
+                    background: AppColors.bg-elevated;
+
+                    Image {
+                        source: @image-url("../../assets/back.svg");
+                        width: 18px;
+                        height: 18px;
+                        colorize: AppColors.text-primary;
+                    }
+
+                    TouchArea { clicked => { root.back-to-main(); } }
+                }
+
+                Text {
+                    text: "Settings";
+                    color: AppColors.text-primary;
+                    font-size: 18px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            // 1. Startup Section
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Startup";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        height: 38px;
+                        background: transparent;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text {
+                                    text: "Run at Windows startup";
+                                    color: AppColors.text-primary;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                }
+                                Text {
+                                    text: "Start FloatScreen silently in the system tray";
+                                    color: AppColors.text-muted;
+                                    font-size: 11px;
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 48px;
+                                    height: 28px;
+                                    border-radius: 999px;
+                                    background: root.run-at-startup ? AppColors.accent : AppColors.bg-elevated;
+                                    border-width: 1px;
+                                    border-color: root.run-at-startup ? AppColors.accent : AppColors.border;
+
+                                    Rectangle {
+                                        x: root.run-at-startup ? 22px : 3px;
+                                        y: 3px;
+                                        width: 20px;
+                                        height: 20px;
+                                        border-radius: 999px;
+                                        background: root.run-at-startup ? AppColors.accent-ink : AppColors.text-secondary;
+                                        animate x { duration: 140ms; easing: ease-out; }
+                                    }
+                                }
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.run-at-startup = !root.run-at-startup;
+                                root.toggle-run-at-startup(root.run-at-startup);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. Updates Section (PC & Driver separated)
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text {
+                            text: "Updates (PC & Driver)";
+                            color: AppColors.text-muted;
+                            font-size: 11px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "v" + root.current-version;
+                            color: AppColors.text-muted;
+                            font-size: 11px;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 164px;
+                            height: 36px;
+                            border-radius: 8px;
+                            background: root.downloaded-ready
+                                ? AppColors.success
+                                : (root.is-downloading ? AppColors.bg-elevated : AppColors.accent);
+
+                            Text {
+                                width: parent.width;
+                                height: parent.height;
+                                text: root.downloaded-ready
+                                    ? "Install Update"
+                                    : (root.is-downloading
+                                        ? ("Downloading " + round(root.download-progress * 100) + "%")
+                                        : (root.update-available ? "Download" : "Check Update"));
+                                color: root.is-downloading ? AppColors.text-secondary : AppColors.accent-ink;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            TouchArea {
+                                enabled: !root.is-downloading;
+                                clicked => {
+                                    if (root.downloaded-ready) {
+                                        root.install-silent-update();
+                                    } else if (root.update-available) {
+                                        root.download-update();
+                                    } else {
+                                        root.check-update();
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.update-status != "" && root.update-status != "Update downloaded. Ready for silent install." : Text {
+                            horizontal-stretch: 1;
+                            text: root.update-status;
+                            color: AppColors.text-secondary;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    if root.is-downloading || root.download-progress > 0.0 : Rectangle {
+                        height: 7px;
+                        border-radius: 4px;
+                        clip: true;
+                        background: AppColors.bg-elevated;
+
+                        Rectangle {
+                            x: 0px;
+                            y: 0px;
+                            width: clamp(parent.width * root.download-progress, 0px, parent.width);
+                            height: parent.height;
+                            border-radius: 4px;
+                            background: AppColors.accent;
+                        }
+                    }
+
+                    if root.pc-notes.length > 0 || root.driver-notes.length > 0 : VerticalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            height: 1px;
+                            background: AppColors.border-subtle;
+                        }
+
+                        if root.pc-notes.length > 0 : Rectangle {
+                            border-radius: 8px;
+                            background: AppColors.bg-elevated;
+                            border-width: 1px;
+                            border-color: AppColors.border-subtle;
+
+                            VerticalLayout {
+                                padding: 10px;
+                                spacing: 4px;
+                                Text {
+                                    text: "PC";
+                                    color: AppColors.text-primary;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                }
+                                for item in root.pc-notes : Text {
+                                    text: "• " + item;
+                                    color: AppColors.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        if root.driver-notes.length > 0 : Rectangle {
+                            border-radius: 8px;
+                            background: AppColors.bg-elevated;
+                            border-width: 1px;
+                            border-color: AppColors.border-subtle;
+
+                            VerticalLayout {
+                                padding: 10px;
+                                spacing: 4px;
+                                Text {
+                                    text: "Driver";
+                                    color: AppColors.text-primary;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                }
+                                for item in root.driver-notes : Text {
+                                    text: "• " + item;
+                                    color: AppColors.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        if root.notes-has-more : Text {
+                            text: root.notes-expanded ? "See less" : "See more";
+                            color: AppColors.accent;
+                            font-size: 11px;
+                            font-weight: 700;
+
+                            TouchArea {
+                                clicked => { root.notes-expanded = !root.notes-expanded; }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Display Management Section
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Display Management";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        width: 168px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: root.any-streaming ? AppColors.bg-elevated : AppColors.danger;
+
+                        Text {
+                            width: parent.width;
+                            height: parent.height;
+                            text: "Reset All Displays";
+                            color: root.any-streaming ? AppColors.text-muted : #FFFFFF;
+                            font-size: 12px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            enabled: !root.any-streaming;
+                            clicked => { root.request-reset-all(); }
+                        }
+                    }
+                }
+            }
+
+            // 4. Developer Section
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Developer";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 38px;
+                            height: 38px;
+                            border-radius: 999px;
+                            background: AppColors.accent-soft;
+                            border-width: 1px;
+                            border-color: AppColors.accent;
+
+                            Text {
+                                width: parent.width;
+                                height: parent.height;
+                                text: "GP";
+                                color: AppColors.accent;
+                                font-size: 13px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 1px;
+                            Text {
+                                text: root.developer-name;
+                                color: AppColors.text-primary;
+                                font-size: 13px;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: root.developer-role;
+                                color: AppColors.text-muted;
+                                font-size: 11px;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5. Website Section
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
+
+                    Text {
+                        text: "Website";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text {
+                            text: root.website-url;
+                            color: AppColors.accent;
+                            font-size: 12px;
+                        }
+                        Text {
+                            text: "↗";
+                            color: AppColors.text-muted;
+                            font-size: 12px;
+                        }
+                    }
+                }
+
+                TouchArea { clicked => { root.open-website(); } }
+            }
+
+            // 6. About Section
+            Rectangle {
+                border-radius: 10px;
+                background: AppColors.bg-card;
+                border-width: 1px;
+                border-color: AppColors.border-subtle;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 4px;
+
+                    Text {
+                        text: "About";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "FloatScreen Host";
+                        color: AppColors.text-primary;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: "Virtual display streaming host for Windows (PC & Driver).";
+                        color: AppColors.text-secondary;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}

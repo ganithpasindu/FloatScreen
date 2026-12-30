@@ -1,0 +1,64 @@
+import { AppColors } from "../theme/colors.slint";
+
+export component MobileCard inherits Rectangle {
+    in property <string> device-name: "";
+    in property <string> host-ip: "127.0.0.1";
+    in property <bool> connected: false;
+
+    height: 68px;
+    border-radius: 12px;
+    background: AppColors.bg-card;
+    border-width: 1px;
+    border-color: root.connected ? AppColors.accent : AppColors.border;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                text: "Mobile Device";
+                color: AppColors.text-muted;
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            Text {
+                text: root.connected
+                    ? (root.device-name != "" ? root.device-name : "Android Connected")
+                    : ("Enter this IP in Mobile App: " + root.host-ip);
+                color: AppColors.text-primary;
+                font-size: 14px;
+                font-weight: 700;
+                overflow: elide;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: 126px;
+                height: 32px;
+                border-radius: 999px;
+                background: root.connected ? AppColors.accent-soft : AppColors.bg-elevated;
+
+                Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.connected ? "Connected" : "Disconnected";
+                    color: root.connected ? AppColors.success : AppColors.text-muted;
+                    font-size: 12px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

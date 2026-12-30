@@ -1,0 +1,86 @@
+import { AppColors } from "../theme/colors.slint";
+
+export component ConfirmDialog inherits Rectangle {
+    in property <string> title: "Confirm";
+    in property <string> message: "Are you sure?";
+
+    callback cancel();
+    callback confirm-ok();
+
+    background: #00000099;
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => { root.cancel(); }
+    }
+
+    Rectangle {
+        width: 368px;
+        height: 162px;
+        border-radius: 12px;
+        background: AppColors.bg-surface;
+        border-width: 1px;
+        border-color: AppColors.border;
+
+        TouchArea {}
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+
+            Text {
+                text: root.title;
+                color: AppColors.text-primary;
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+            Text {
+                text: root.message;
+                color: AppColors.text-secondary;
+                font-size: 12px;
+                wrap: word-wrap;
+                vertical-stretch: 1;
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 10px;
+
+                Rectangle {
+                    width: 84px;
+                    height: 32px;
+                    border-radius: 8px;
+                    background: AppColors.bg-elevated;
+                    border-width: 1px;
+                    border-color: AppColors.border-subtle;
+                    Text {
+                        text: "Cancel";
+                        color: AppColors.text-secondary;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.cancel(); } }
+                }
+
+                Rectangle {
+                    width: 84px;
+                    height: 32px;
+                    border-radius: 8px;
+                    background: AppColors.danger;
+                    Text {
+                        text: "OK";
+                        color: #FFFFFF;
+                        font-size: 12px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.confirm-ok(); } }
+                }
+            }
+        }
+    }
+}

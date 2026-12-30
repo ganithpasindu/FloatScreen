@@ -1,0 +1,7 @@
+﻿key/
+Desktop/target/
+Ouput files/Driver Installer/driver/
+Ouput files/Driver Installer/target/
+Ouput files/*.exe
+Ouput files/*.apk
+Ouput files/LICENSE

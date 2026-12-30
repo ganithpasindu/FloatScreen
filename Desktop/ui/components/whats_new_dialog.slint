@@ -1,0 +1,200 @@
+import { AppColors } from "../theme/colors.slint";
+
+export component WhatsNewDialog inherits Rectangle {
+    in property <string> title: "What's New";
+    in property <[string]> pc-notes: [];
+    in property <[string]> driver-notes: [];
+
+    callback dismiss();
+
+    background: #00000099;
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => { root.dismiss(); }
+    }
+
+    Rectangle {
+        width: 620px;
+        height: 330px;
+        border-radius: 14px;
+        background: AppColors.bg-surface;
+        border-width: 1px;
+        border-color: AppColors.accent;
+
+        TouchArea {}
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 12px;
+
+            HorizontalLayout {
+                alignment: space-between;
+
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: root.title;
+                        color: AppColors.text-primary;
+                        font-size: 16px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "Updated separately: PC & Driver";
+                        color: AppColors.text-muted;
+                        font-size: 11px;
+                    }
+                }
+
+                Rectangle {
+                    width: 72px;
+                    height: 32px;
+                    border-radius: 8px;
+                    background: AppColors.accent;
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: "OK";
+                        color: AppColors.accent-ink;
+                        font-size: 12px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.dismiss(); } }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: AppColors.border-subtle;
+            }
+
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 12px;
+
+                // PC Card
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: 10px;
+                    background: AppColors.bg-card;
+                    border-width: 1px;
+                    border-color: AppColors.border-subtle;
+
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: "PC";
+                                color: AppColors.text-primary;
+                                font-size: 12px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                                width: 68px;
+                                height: 22px;
+                                border-radius: 6px;
+                                background: AppColors.accent-soft;
+                                Text {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    text: "Host App";
+                                    color: AppColors.accent;
+                                    font-size: 10px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        pc-flick := Flickable {
+                            vertical-stretch: 1;
+                            content-width: pc-col.preferred-width;
+                            content-height: pc-col.preferred-height;
+
+                            pc-col := VerticalLayout {
+                                x: 0px;
+                                y: 0px;
+                                width: pc-flick.width;
+                                spacing: 4px;
+                                for item in root.pc-notes : Text {
+                                    text: "• " + item;
+                                    color: AppColors.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Driver Card
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: 10px;
+                    background: AppColors.bg-card;
+                    border-width: 1px;
+                    border-color: AppColors.border-subtle;
+
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: "Driver";
+                                color: AppColors.text-primary;
+                                font-size: 12px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                                width: 92px;
+                                height: 22px;
+                                border-radius: 6px;
+                                background: AppColors.bg-elevated;
+                                Text {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    text: "Virtual Display";
+                                    color: AppColors.text-muted;
+                                    font-size: 10px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        drv-flick := Flickable {
+                            vertical-stretch: 1;
+                            content-width: drv-col.preferred-width;
+                            content-height: drv-col.preferred-height;
+
+                            drv-col := VerticalLayout {
+                                x: 0px;
+                                y: 0px;
+                                width: drv-flick.width;
+                                spacing: 4px;
+                                for item in root.driver-notes : Text {
+                                    text: "• " + item;
+                                    color: AppColors.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

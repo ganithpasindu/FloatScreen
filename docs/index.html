@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Float Screen</title>
+  <meta name="description" content="FloatScreen official 3D showcase: custom Virtual Display Driver, Windows desktop app, and Android mobile companion over local Wi-Fi." />
+  <meta name="keywords" content="FloatScreen, virtual display driver, second screen, desktop app, Android companion, Windows to Android display, ganithpasindu" />
+  <meta name="author" content="Ganith Pasindu" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#05090d" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#eef4f6" media="(prefers-color-scheme: light)" />
+  <meta name="google-site-verification" content="fGvIPZMZvj9cleIyi0riGRD1csF7w4JrBhOp3AOi9mc" />
+
+  <link rel="canonical" href="https://ganithpasindu.github.io/FloatScreen/" />
+
+  <!-- Favicons (Google Search & Browser Tabs) -->
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon.png" />
+  <link rel="shortcut icon" href="assets/icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon.png" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FloatScreen" />
+  <meta property="og:title" content="FloatScreen | Extend Windows to Android" />
+  <meta property="og:description" content="Custom Virtual Display Driver, Windows desktop app, and Android companion for fluid wireless second-screen streaming." />
+  <meta property="og:url" content="https://ganithpasindu.github.io/FloatScreen/" />
+  <meta property="og:image" content="https://ganithpasindu.github.io/FloatScreen/assets/monitor.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FloatScreen | Extend Windows to Android" />
+  <meta name="twitter:description" content="Custom Virtual Display Driver, Windows desktop app, and Android companion over local Wi-Fi." />
+  <meta name="twitter:image" content="https://ganithpasindu.github.io/FloatScreen/assets/monitor.jpg" />
+
+  <!-- Structured Data (SoftwareApplication + Organization) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FloatScreen",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, Android",
+    "url": "https://ganithpasindu.github.io/FloatScreen/",
+    "downloadUrl": "https://github.com/ganithpasindu/FloatScreen/releases/latest",
+    "author": {
+      "@type": "Person",
+      "name": "Ganith Pasindu"
+    },
+    "description": "Wireless second-screen system with a custom Windows Virtual Display Driver, desktop control app, and Android companion."
+  }
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- System-Theme Loader (~2s) -->
+  <div id="loader" class="loader" aria-live="polite" aria-label="Loading FloatScreen">
+    <div class="loader-rig">
+      <svg class="loader-svg" viewBox="0 0 180 116" fill="none" aria-hidden="true">
+        <rect x="20" y="20" width="112" height="66" rx="10" stroke="var(--accent)" stroke-width="2.4" fill="none" />
+        <line x1="76" y1="86" x2="76" y2="95" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="56" y1="96" x2="96" y2="96" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" />
+        <rect x="148" y="20" width="4" height="66" rx="2" stroke="var(--outline)" stroke-width="1" fill="none" />
+        <clipPath id="loaderBarClip">
+          <rect x="148" y="20" width="4" height="66" rx="2" />
+        </clipPath>
+        <g clip-path="url(#loaderBarClip)">
+          <rect class="rising-bar" x="148" y="86" width="4" height="32" rx="2" fill="var(--accent-2)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Fixed 3D WebGL Scene + Aura / Ambilight -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+  <div class="aura-layer" id="auraLayer" aria-hidden="true"></div>
+  <div class="ambilight-layer" id="ambilightLayer" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#stage-hero" class="brand">
+      <img src="assets/icon.png" alt="FloatScreen icon" class="brand-icon" id="brandIconImg" width="24" height="24" />
+      <span>Float<span class="accent">Screen</span></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#stage-hero">Home</a>
+      <a href="#stage-pc">Desktop</a>
+      <a href="#stage-android">Mobile</a>
+      <a href="#stage-about">About</a>
+    </nav>
+
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <aside class="drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <a href="#stage-hero" class="drawer-link">Home</a>
+      <a href="#stage-pc" class="drawer-link">Desktop App</a>
+      <a href="#stage-android" class="drawer-link">Mobile App</a>
+      <a href="#stage-about" class="drawer-link">About</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- 1. Hero -->
+    <section id="stage-hero" class="scene scene-hero is-revealed" data-stage="hero">
+      <div class="hero-top" data-stage-ui>
+        <h1>Float<span class="grad">Screen</span></h1>
+        <p>Extend Windows to Android. Instant. Fluid.</p>
+      </div>
+
+      <div class="hero-bottom-actions" data-stage-ui>
+        <a href="#stage-pc" class="btn btn-pro-primary hero-edge-btn">
+          <span>Get Desktop</span>
+        </a>
+        <a href="#stage-android" class="btn btn-pro-ghost hero-edge-btn">
+          <span>Get Mobile</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Desktop App Section -->
+    <section id="stage-pc" class="scene scene-device-cta" data-stage="pc">
+      <div class="in-screen-panel" data-stage-ui>
+        <span class="eyebrow">For Windows &bull; Driver + Control Center</span>
+        <h2>FloatScreen Desktop</h2>
+        <p class="meta" id="pcMeta">Checking latest release...</p>
+        <div class="cta-row">
+          <a id="pcDownloadBtn" href="https://github.com/ganithpasindu/FloatScreen/releases/latest" class="btn btn-dl-pro" data-dl-kind="pc" download>
+            <span class="dl-fill" aria-hidden="true"></span>
+            <span class="dl-content">
+              <svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+              <svg class="dl-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+              <span id="pcBtnLabel">Download for Windows</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Desktop Details -->
+    <section id="stage-pc-details" class="scene scene-details" data-stage="pcDetails">
+      <div class="details-shell" data-stage-ui>
+        <span class="eyebrow">Desktop Setup &amp; Notes</span>
+        <h3 id="pcReleaseHeading">After you download</h3>
+
+        <div class="accordions">
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Display Driver Updates</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ul id="driverNewList">
+                  <li>Checking custom display driver updates...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Desktop App Updates</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ul id="pcAppNewList">
+                  <li>Checking Desktop App updates...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>How to install Driver + Control App</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ol>
+                  <li>Run the downloaded installer on Windows.</li>
+                  <li>Accept driver prompts so the custom Virtual Display Driver registers cleanly.</li>
+                  <li>Launch FloatScreen Desktop and toggle your virtual display ON.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Browser "Keep" / SmartScreen warning</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ol>
+                  <li>Verify the source is <code>github.com/ganithpasindu/FloatScreen/releases</code>.</li>
+                  <li>In Chrome/Edge Downloads, select <strong>...</strong> &rarr; <strong>Keep</strong> &rarr; <strong>Keep anyway</strong>.</li>
+                  <li>In Windows SmartScreen, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Mobile App Section -->
+    <section id="stage-android" class="scene scene-android" data-stage="android">
+      <div class="phone-dock-cta" data-stage-ui>
+        <div class="dock-text">
+          <span class="eyebrow eyebrow-cyan">For Android &bull; Companion</span>
+          <h2 id="apkTitle">FloatScreen Mobile</h2>
+          <p class="meta" id="apkMeta">Checking latest release...</p>
+        </div>
+        <a id="apkDownloadBtn" href="https://github.com/ganithpasindu/FloatScreen/releases/latest" class="btn btn-dl-pro btn-dl-cyan" data-dl-kind="apk" download>
+          <span class="dl-fill" aria-hidden="true"></span>
+          <span class="dl-content">
+            <svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            <svg class="dl-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="apkBtnLabel">Download for Android</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. Mobile Details -->
+    <section id="stage-android-details" class="scene scene-details" data-stage="androidDetails">
+      <div class="details-shell" data-stage-ui>
+        <span class="eyebrow eyebrow-cyan">Mobile Setup</span>
+        <h3>Install &amp; connect</h3>
+
+        <div class="accordions">
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Mobile App Updates</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ul id="mobileNewList">
+                  <li>Checking Android companion updates...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Play Protect &amp; "Install unknown apps"</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <ol>
+                  <li>Open the downloaded package from Files or notifications.</li>
+                  <li>Enable <strong>Install unknown apps</strong> for your browser/file manager.</li>
+                  <li>If Play Protect flags a fresh build, tap <strong>Install anyway</strong>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Connecting Android to PC</span>
+              <span class="acc-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="acc-panel-wrap">
+              <div class="acc-panel">
+                <p>Keep PC and Android on the same local Wi-Fi network, turn the virtual display ON in FloatScreen Desktop, then connect from FloatScreen Mobile.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. About Section -->
+    <section id="stage-about" class="scene scene-about" data-stage="about">
+      <div class="details-shell about-shell" data-stage-ui>
+        <span class="eyebrow">About FloatScreen</span>
+        <h3>What is FloatScreen &amp; what's next</h3>
+        <p class="about-lead">
+          FloatScreen is a wireless second-screen system built around a custom Windows Virtual Display Driver, a desktop control app, and an Android companion that turns your phone into an extended display over local Wi-Fi.
+        </p>
+        <div class="about-grid">
+          <div class="about-item">
+            <h4>What the App Does</h4>
+            <p>Spawns a virtual monitor output on Windows, manages resolution and toggle controls, and streams frames smoothly to Android.</p>
+          </div>
+          <div class="about-item">
+            <h4>Google Play Store Status</h4>
+            <p>No confirmed Play Store launch date yet. Active builds are distributed directly from GitHub Releases while store readiness checks are finalized.</p>
+          </div>
+          <div class="about-item">
+            <h4>Maintainer &amp; Updates</h4>
+            <p>Developed by Ganith Pasindu. Check <a id="aboutReleaseLink" href="https://github.com/ganithpasindu/FloatScreen/releases" target="_blank" rel="noopener noreferrer" class="link-inline">GitHub Releases &rarr;</a> for the latest builds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>FloatScreen &bull; Ganith Pasindu</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

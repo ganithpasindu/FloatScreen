@@ -1,0 +1,179 @@
+import { AppColors } from "theme/colors.slint";
+import { DisplayItemUi } from "components/display_row.slint";
+import { MainView } from "views/main_view.slint";
+import { SettingsView } from "views/settings_view.slint";
+import { DisplayDialog } from "components/display_dialog.slint";
+import { ConfirmDialog } from "components/confirm_dialog.slint";
+import { WhatsNewDialog } from "components/whats_new_dialog.slint";
+
+export component AppWindow inherits Window {
+    title: "FloatScreen";
+    icon: @image-url("../assets/icon.ico");
+    width: 800px;
+    height: 430px;
+    background: AppColors.bg-app;
+
+    in property <bool> system-dark-theme: true;
+    in property <string> host-ip: "127.0.0.1";
+    in-out property <bool> settings-open: false;
+    in-out property <bool> run-at-startup: false;
+    in property <string> mobile-name: "";
+    in property <bool> mobile-connected: false;
+    in property <[DisplayItemUi]> displays: [];
+    in property <bool> any-streaming: false;
+    in property <string> active-display-name: "";
+    in-out property <string> open-menu-name: "";
+    in-out property <DisplayItemUi> open-menu-item: { name: "", width: 1280, height: 720, fps: 30, active: false, encoder: "" };
+    in-out property <length> open-menu-y: 196px;
+
+    in property <bool> show-whats-new: false;
+    in property <string> whats-new-title: "What's New";
+    in property <[string]> whats-new-pc-notes: [];
+    in property <[string]> whats-new-driver-notes: [];
+
+    in property <string> current-version: "0.1.0";
+    in property <string> update-status: "";
+    in property <bool> update-available: false;
+    in property <bool> downloaded-ready: false;
+    in property <bool> is-downloading: false;
+    in property <float> download-progress: 0.0;
+    in property <[string]> release-pc-notes-short: [];
+    in property <[string]> release-pc-notes-full: [];
+    in property <[string]> release-driver-notes-short: [];
+    in property <[string]> release-driver-notes-full: [];
+    in property <bool> release-notes-has-more: false;
+    in-out property <bool> release-notes-expanded: false;
+
+    in-out property <bool> show-display-dialog: false;
+    in-out property <bool> dialog-is-edit: false;
+    in-out property <string> dialog-name: "";
+    in-out property <string> dialog-width: "1280";
+    in-out property <string> dialog-height: "720";
+    in-out property <string> dialog-fps: "30";
+
+    in-out property <bool> show-confirm-dialog: false;
+    in-out property <string> confirm-title: "";
+    in-out property <string> confirm-message: "";
+    in-out property <string> confirm-action: "";
+    in-out property <string> confirm-target: "";
+
+    callback toggle-start(string);
+    callback toggle-run-at-startup(bool);
+    callback submit-display(bool, string, int, int, int);
+    callback execute-confirm(string, string);
+    callback check-update();
+    callback download-update();
+    callback install-silent-update();
+    callback dismiss-whats-new();
+    callback open-website();
+
+    init => { AppColors.is-dark = root.system-dark-theme; }
+
+    changed system-dark-theme => { AppColors.is-dark = root.system-dark-theme; }
+
+    if !root.settings-open : MainView {
+        host-ip: root.host-ip;
+        mobile-name: root.mobile-name;
+        mobile-connected: root.mobile-connected;
+        displays: root.displays;
+        any-streaming: root.any-streaming;
+        active-display-name: root.active-display-name;
+        open-menu-name <=> root.open-menu-name;
+        open-menu-item <=> root.open-menu-item;
+        open-menu-y <=> root.open-menu-y;
+        open-settings => { root.settings-open = true; root.open-menu-name = ""; }
+        toggle-start(n) => { root.toggle-start(n); }
+        toggle-menu(item, y_pos) => {
+            if (root.open-menu-name == item.name) {
+                root.open-menu-name = "";
+            } else {
+                root.open-menu-name = item.name;
+                root.open-menu-item = item;
+                root.open-menu-y = y_pos;
+            }
+        }
+        request-update(d) => {
+            root.open-menu-name = "";
+            root.dialog-is-edit = true;
+            root.dialog-name = d.name;
+            root.dialog-width = d.width;
+            root.dialog-height = d.height;
+            root.dialog-fps = d.fps;
+            root.show-display-dialog = true;
+        }
+        request-delete(n) => {
+            root.open-menu-name = "";
+            root.confirm-action = "delete";
+            root.confirm-target = n;
+            root.confirm-title = "Delete Display";
+            root.confirm-message = "Delete '" + n + "'?";
+            root.show-confirm-dialog = true;
+        }
+        request-add => {
+            root.dialog-is-edit = false;
+            root.dialog-name = "";
+            root.dialog-width = "1280";
+            root.dialog-height = "720";
+            root.dialog-fps = "30";
+            root.show-display-dialog = true;
+        }
+    }
+
+    if root.settings-open : SettingsView {
+        current-version: root.current-version;
+        run-at-startup: root.run-at-startup;
+        update-status: root.update-status;
+        update-available: root.update-available;
+        downloaded-ready: root.downloaded-ready;
+        is-downloading: root.is-downloading;
+        download-progress: root.download-progress;
+        pc-notes: root.release-notes-expanded ? root.release-pc-notes-full : root.release-pc-notes-short;
+        driver-notes: root.release-notes-expanded ? root.release-driver-notes-full : root.release-driver-notes-short;
+        notes-has-more: root.release-notes-has-more;
+        notes-expanded <=> root.release-notes-expanded;
+        any-streaming: root.any-streaming;
+        back-to-main => { root.settings-open = false; root.release-notes-expanded = false; }
+        toggle-run-at-startup(en) => { root.toggle-run-at-startup(en); }
+        check-update => { root.check-update(); }
+        download-update => { root.download-update(); }
+        install-silent-update => { root.install-silent-update(); }
+        request-reset-all => {
+            root.confirm-action = "reset-all";
+            root.confirm-target = "";
+            root.confirm-title = "Reset All Displays";
+            root.confirm-message = "Remove all displays from driver?";
+            root.show-confirm-dialog = true;
+        }
+        open-website => { root.open-website(); }
+    }
+
+    if root.show-whats-new : WhatsNewDialog {
+        title: root.whats-new-title;
+        pc-notes: root.whats-new-pc-notes;
+        driver-notes: root.whats-new-driver-notes;
+        dismiss => { root.dismiss-whats-new(); }
+    }
+
+    if root.show-display-dialog : DisplayDialog {
+        is-edit: root.dialog-is-edit;
+        display-name <=> root.dialog-name;
+        width-text <=> root.dialog-width;
+        height-text <=> root.dialog-height;
+        fps-text <=> root.dialog-fps;
+        cancel => { root.show-display-dialog = false; }
+        submit(name, w, h, fps) => {
+            root.show-display-dialog = false;
+            root.submit-display(root.dialog-is-edit, name, w.to-float(), h.to-float(), fps.to-float());
+        }
+    }
+
+    if root.show-confirm-dialog : ConfirmDialog {
+        title: root.confirm-title;
+        message: root.confirm-message;
+        cancel => { root.show-confirm-dialog = false; }
+        confirm-ok => {
+            root.show-confirm-dialog = false;
+            root.execute-confirm(root.confirm-action, root.confirm-target);
+        }
+    }
+}

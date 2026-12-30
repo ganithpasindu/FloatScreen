@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: granted only to privileged/OEM installers -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <permission
+        android:name="com.floatscreen.app.permission.CONTROL"
+        android:protectionLevel="normal" />
+
+    <application
+        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:label="Float Screen"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".wake.FloatScreenControlService"
+            android:exported="true"
+            android:permission="com.floatscreen.app.permission.CONTROL"
+            android:stopWithTask="false" />
+
+        <receiver
+            android:name=".wake.WakeReceiver"
+            android:exported="true"
+            android:permission="com.floatscreen.app.permission.CONTROL">
+            <intent-filter>
+                <action android:name="com.floatscreen.app.action.WAKE_CONTROL" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".data.update.InstallResultReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.update.UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

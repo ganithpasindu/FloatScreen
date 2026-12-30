@@ -1,0 +1,180 @@
+import { AppColors } from "../theme/colors.slint";
+
+export component DisplayDialog inherits Rectangle {
+    in property <bool> is-edit: false;
+    in-out property <string> display-name: "";
+    in-out property <string> width-text: "1280";
+    in-out property <string> height-text: "720";
+    in-out property <string> fps-text: "30";
+
+    callback cancel();
+    callback submit(string, string, string, string);
+
+    background: #00000099;
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => { root.cancel(); }
+    }
+
+    Rectangle {
+        width: 430px;
+        height: 256px;
+        border-radius: 12px;
+        background: AppColors.bg-surface;
+        border-width: 1px;
+        border-color: AppColors.border;
+
+        TouchArea {}
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 10px;
+
+            Text {
+                text: root.is-edit ? "Update Display" : "Add Display";
+                color: AppColors.text-primary;
+                font-size: 16px;
+                font-weight: 700;
+            }
+
+            Text {
+                text: "Display Name";
+                color: AppColors.text-muted;
+                font-size: 11px;
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: 8px;
+                background: AppColors.bg-elevated;
+                border-width: 1px;
+                border-color: AppColors.border;
+
+                TextInput {
+                    x: 10px;
+                    width: parent.width - 20px;
+                    text <=> root.display-name;
+                    enabled: !root.is-edit;
+                    color: root.is-edit ? AppColors.text-muted : AppColors.text-primary;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 4px;
+                    Text { text: "Width"; color: AppColors.text-muted; font-size: 11px; }
+                    Rectangle {
+                        height: 36px;
+                        border-radius: 8px;
+                        background: AppColors.bg-elevated;
+                        border-width: 1px;
+                        border-color: AppColors.border;
+                        TextInput {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            input-type: number;
+                            text <=> root.width-text;
+                            color: AppColors.text-primary;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 4px;
+                    Text { text: "Height"; color: AppColors.text-muted; font-size: 11px; }
+                    Rectangle {
+                        height: 36px;
+                        border-radius: 8px;
+                        background: AppColors.bg-elevated;
+                        border-width: 1px;
+                        border-color: AppColors.border;
+                        TextInput {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            input-type: number;
+                            text <=> root.height-text;
+                            color: AppColors.text-primary;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    width: 92px;
+                    spacing: 4px;
+                    Text { text: "FPS"; color: AppColors.text-muted; font-size: 11px; }
+                    Rectangle {
+                        height: 36px;
+                        border-radius: 8px;
+                        background: AppColors.bg-elevated;
+                        border-width: 1px;
+                        border-color: AppColors.border;
+                        TextInput {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            input-type: number;
+                            text <=> root.fps-text;
+                            color: AppColors.text-primary;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 10px;
+                padding-top: 4px;
+
+                Rectangle {
+                    width: 90px;
+                    height: 34px;
+                    border-radius: 8px;
+                    background: AppColors.bg-elevated;
+                    border-width: 1px;
+                    border-color: AppColors.border-subtle;
+                    Text {
+                        text: "Cancel";
+                        color: AppColors.text-secondary;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.cancel(); } }
+                }
+
+                Rectangle {
+                    width: 104px;
+                    height: 34px;
+                    border-radius: 8px;
+                    background: AppColors.accent;
+                    Text {
+                        text: root.is-edit ? "Save" : "Create";
+                        color: AppColors.accent-ink;
+                        font-size: 12px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.submit(root.display-name, root.width-text, root.height-text, root.fps-text);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

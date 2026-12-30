@@ -1,0 +1,173 @@
+import { AppColors } from "../theme/colors.slint";
+import { MobileCard } from "../components/mobile_card.slint";
+import { DisplayRow, DisplayItemUi } from "../components/display_row.slint";
+
+export component MainView inherits Rectangle {
+    in property <string> host-ip: "127.0.0.1";
+    in property <string> mobile-name: "";
+    in property <bool> mobile-connected: false;
+    in property <[DisplayItemUi]> displays: [];
+    in property <bool> any-streaming: false;
+    in property <string> active-display-name: "";
+    in-out property <string> open-menu-name: "";
+    in-out property <DisplayItemUi> open-menu-item: { name: "", width: 1280, height: 720, fps: 30, active: false, encoder: "" };
+    in property <length> open-menu-y: 196px;
+
+    callback open-settings();
+    callback toggle-start(string);
+    callback toggle-menu(DisplayItemUi, length);
+    callback request-update(DisplayItemUi);
+    callback request-delete(string);
+    callback request-add();
+
+    background: AppColors.bg-app;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            height: 32px;
+            spacing: 10px;
+            alignment: start;
+
+            Rectangle {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                background: AppColors.bg-elevated;
+                Image {
+                    source: @image-url("../../assets/settings.svg");
+                    width: 18px;
+                    height: 18px;
+                    colorize: AppColors.accent;
+                }
+                TouchArea { clicked => { root.open-settings(); } }
+            }
+
+            Text {
+                text: "FloatScreen";
+                color: AppColors.text-primary;
+                font-size: 18px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+
+        MobileCard {
+            host-ip: root.host-ip;
+            device-name: root.mobile-name;
+            connected: root.mobile-connected;
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-height: list-col.preferred-height;
+
+            list-col := VerticalLayout {
+                width: parent.width;
+                spacing: 8px;
+
+                for d[idx] in root.displays : DisplayRow {
+                    item: d;
+                    any-streaming: root.any-streaming;
+                    mobile-connected: root.mobile-connected;
+                    menu-open: root.open-menu-name == d.name;
+                    toggle-start(n) => { root.toggle-start(n); }
+                    toggle-menu(item) => {
+                        root.toggle-menu(item, clamp(140px + idx * 70px, 120px, root.height - 110px));
+                    }
+                    request-update(item) => { root.request-update(item); }
+                    request-delete(n) => { root.request-delete(n); }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 42px;
+            border-radius: 10px;
+            background: (!root.any-streaming && root.displays.length < 5)
+                ? AppColors.accent
+                : AppColors.bg-elevated;
+
+            Text {
+                text: root.displays.length >= 5 ? "Max 5 Displays Reached" : "+ Add Display";
+                color: (!root.any-streaming && root.displays.length < 5)
+                    ? AppColors.accent-ink
+                    : AppColors.text-muted;
+                font-size: 14px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                enabled: !root.any-streaming && root.displays.length < 5;
+                clicked => { root.request-add(); }
+            }
+        }
+    }
+
+    if root.open-menu-name != "" : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: #00000033;
+        z: 100;
+
+        TouchArea { clicked => { root.open-menu-name = ""; } }
+
+        Rectangle {
+            x: parent.width - 172px;
+            y: root.open-menu-y;
+            width: 152px;
+            height: 84px;
+            border-radius: 10px;
+            background: AppColors.bg-surface;
+            border-width: 1px;
+            border-color: AppColors.border;
+
+            VerticalLayout {
+                padding: 6px;
+                spacing: 4px;
+
+                Rectangle {
+                    height: 33px;
+                    border-radius: 6px;
+                    background: upd-area.has-hover ? AppColors.bg-elevated : transparent;
+                    Text {
+                        text: "Update";
+                        color: AppColors.text-primary;
+                        font-size: 13px;
+                        x: 12px;
+                        vertical-alignment: center;
+                    }
+                    upd-area := TouchArea {
+                        clicked => { root.request-update(root.open-menu-item); }
+                    }
+                }
+
+                Rectangle {
+                    height: 33px;
+                    border-radius: 6px;
+                    background: (!(root.active-display-name != "" && root.open-menu-name == root.active-display-name) && del-area.has-hover)
+                        ? AppColors.danger-soft
+                        : transparent;
+                    Text {
+                        text: "Delete";
+                        color: (root.active-display-name != "" && root.open-menu-name == root.active-display-name)
+                            ? AppColors.text-muted
+                            : AppColors.danger;
+                        font-size: 13px;
+                        font-weight: 600;
+                        x: 12px;
+                        vertical-alignment: center;
+                    }
+                    del-area := TouchArea {
+                        enabled: !(root.active-display-name != "" && root.open-menu-name == root.active-display-name);
+                        clicked => { root.request-delete(root.open-menu-name); }
+                    }
+                }
+            }
+        }
+    }
+}

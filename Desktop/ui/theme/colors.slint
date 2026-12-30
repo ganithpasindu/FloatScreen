@@ -1,0 +1,25 @@
+export global AppColors {
+    in-out property <bool> is-dark: true;
+
+    // Neutral slate + refined emerald (no harsh neon)
+    out property <color> bg-app: is-dark ? #0F1412 : #F6F8F7;
+    out property <color> bg-surface: is-dark ? #161D1A : #FFFFFF;
+    out property <color> bg-card: is-dark ? #1B231F : #FFFFFF;
+    out property <color> bg-elevated: is-dark ? #222C27 : #EDF2EF;
+    out property <color> border: is-dark ? #2E3B34 : #D5DFD9;
+    out property <color> border-subtle: is-dark ? #242E29 : #E4ECE7;
+
+    out property <color> text-primary: is-dark ? #F1F5F3 : #111815;
+    out property <color> text-secondary: is-dark ? #B8C4BE : #44524B;
+    out property <color> text-muted: is-dark ? #7E8C85 : #6B7A72;
+
+    out property <color> accent: is-dark ? #34B384 : #0F766E;
+    out property <color> accent-hover: is-dark ? #2A9970 : #115E59;
+    out property <color> accent-soft: is-dark ? #17362B : #E2F1EC;
+    out property <color> accent-ink: is-dark ? #081A13 : #FFFFFF;
+
+    out property <color> success: is-dark ? #4ADE80 : #15803D;
+    out property <color> danger: is-dark ? #EF6461 : #C62828;
+    out property <color> danger-soft: is-dark ? #351B1C : #FDECEC;
+    out property <color> warning: is-dark ? #E5A93C : #B45309;
+}

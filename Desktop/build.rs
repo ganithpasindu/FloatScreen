@@ -1,0 +1,14 @@
+fn main() {
+    println!("cargo:rerun-if-changed=ui/app_window.slint");
+    println!("cargo:rerun-if-changed=assets/icon.ico");
+    slint_build::compile("ui/app_window.slint").unwrap();
+
+    #[cfg(windows)]
+    {
+        let mut res = winresource::WindowsResource::new();
+        res.set_icon("assets/icon.ico");
+        if let Err(e) = res.compile() {
+            panic!("Failed to embed Windows icon: {e}");
+        }
+    }
+}
