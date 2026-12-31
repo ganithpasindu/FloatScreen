@@ -78,6 +78,40 @@ The system supports local Wi-Fi and LAN connections.
 | UMDF / IddCx                |
 | Windows Virtual Display     |
 +-----------------------------+
+
+Project Structure
+FloatScreen/
+├── Android/
+│   ├── app/
+│   ├── build.gradle.kts
+│   └── settings.gradle.kts
+├── Desktop/
+│   ├── src/
+│   ├── Cargo.toml
+│   └── Cargo.lock
+├── GPDisplay Driver/
+│   ├── Driver.cpp
+│   ├── Driver.h
+│   ├── SwapChainProcess.cpp
+│   ├── SwapChainProcess.h
+│   ├── GPDisplayIoctl.h
+│   ├── GPDisplayDriver.inf
+│   └── GPDisplayDriver.vcxproj
+├── Ouput files/
+│   ├── Driver Installer/
+│   │   ├── src/
+│   │   ├── Cargo.toml
+│   │   └── Cargo.lock
+│   └── FloatScreen.iss
+├── docs/
+│   ├── architecture.md
+│   ├── installation.md
+│   └── troubleshooting.md
+├── .gitignore
+├── LICENSE
+└── README.md
+
+> Note: Local/ignored folders such as key/, Display Driver Control/, Desktop/target/, GPDisplay Driver/certs/, GPDisplay Driver/x64/, and compiled binaries (.apk, .exe) are intentionally excluded from Git.
 > 
 Requirements
 Windows
@@ -102,10 +136,12 @@ Open GPDisplay Driver/GPDisplayDriver.vcxproj (or GPDisplay.sln) in Visual Studi
  * Platform: x64
  * Ensure the driver is properly signed before installation.
 2. Build the Driver Installer
+cd "Ouput files/Driver Installer"
 cargo build --release
 .\target\release\Driver_Installer.exe status
 
 3. Build the Desktop Host
+cd Desktop
 cargo build --release
 .\target\release\FloatScreen.exe
 
