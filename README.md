@@ -1,184 +1,271 @@
 # Float Screen
 
-Turn your Android device into a wireless secondary display for Windows.
+**Turn your Android device into a wireless secondary display for Windows.**
 
-Float Screen is a wireless virtual display system that allows Android phones and tablets to function as secondary monitors for Windows PCs. It uses a Windows indirect display driver and an H.264 streaming pipeline to transmit display content over a local network.
+Float Screen is a wireless virtual display solution that transforms Android phones and tablets into secondary monitors for Windows PCs. It combines a Windows indirect display driver with a hardware-accelerated H.264 video streaming pipeline to deliver desktop display content to Android devices over a local network.
 
-Developed and maintained by **Ganith Pasindu**.
+Designed to provide a practical wireless multi-monitor experience, Float Screen integrates virtual display management, real-time video streaming, device discovery, and Windows desktop functionality into a unified system.
+
+**Developed and maintained by Ganith Pasindu.**
+
+---
 
 ## Overview
 
-Float Screen consists of four main components:
+Float Screen is built around four core components:
 
-- **Android Client:** Discovers the Windows host, sends display commands, and decodes incoming H.264 video.
-- **Desktop Host:** A Rust and Slint application responsible for display management, video streaming, and desktop integration.
-- **Virtual Display Driver:** A Windows UMDF / IddCx indirect display driver that exposes virtual monitors to Windows.
-- **Driver Installer:** A Rust utility that manages driver installation, removal, and status verification.
+- **Android Client:** Discovers Windows hosts, manages display sessions, sends control commands, and decodes incoming H.264 video streams.
+- **Desktop Host:** A Rust and Slint application that manages virtual displays, handles communication, and coordinates video streaming.
+- **Virtual Display Driver:** A Windows UMDF / IddCx indirect display driver responsible for creating and managing virtual monitors.
+- **Driver Installer:** A dedicated Rust utility for installing, removing, and verifying the virtual display driver.
 
-The system supports local Wi-Fi and LAN connections.
+The system communicates over local Wi-Fi or LAN networks, allowing Android devices to operate as wireless extensions of a Windows desktop.
 
 ## Features
 
 ### Virtual Display Management
-- Create and remove virtual displays.
+
+- Create and remove virtual monitors dynamically.
 - Support up to five virtual display slots.
-- Configure display resolution and refresh rate.
-- Enable and disable virtual displays.
+- Configure display resolutions and refresh rates.
+- Enable and disable individual virtual displays.
+- Manage display sessions from the Android client or Windows host.
 
-### Wireless Streaming
-- H.264 video streaming over UDP.
-- Packet fragmentation and reassembly.
-- Keyframe recovery support.
-- Connection monitoring and stream statistics.
-- Local network communication.
+### Wireless Video Streaming
 
-### Device Discovery and Control
-- Automatic host discovery using mDNS.
-- Manual IP address connection.
-- Android-to-Windows display control.
-- Display session management.
+- Real-time H.264 video streaming over UDP.
+- Custom packet fragmentation and reassembly.
+- Keyframe request and recovery mechanisms.
+- Continuous display frame transmission.
+- Connection monitoring and streaming statistics.
+- Local network communication for reduced network overhead.
 
-### Windows Integration
-- System tray support.
-- Background operation.
+### Device Discovery and Communication
+
+- Automatic Windows host discovery using mDNS.
+- Manual connection through IP addresses.
+- Android-to-Windows remote display control.
+- Bidirectional communication between connected devices.
+- Display session and connection state management.
+
+### Windows Desktop Integration
+
+- Windows system tray integration.
+- Background application operation.
 - Windows startup configuration.
-- Driver installation and removal.
+- Virtual display driver installation and removal.
 - Application update support.
 
-## Architecture
+## System Architecture
+
+Float Screen uses a multi-layer architecture that separates virtual display management, frame capture, video encoding, network transmission, and Android-side decoding.
 
 ```text
-+-----------------------------+
-| Android Device              |
-|                             |
-| Kotlin / Jetpack Compose    |
-| H.264 MediaCodec Decoder    |
-| mDNS Discovery              |
-+--------------+--------------+
-               |
-               | UDP (Control + Video)
-               v
-+--------------+--------------+
-| Windows Host                |
-|                             |
-| FloatScreen.exe             |
-| Rust + Slint                |
-|                             |
-| Display Management          |
-| Video Streaming             |
-| Session Management          |
-| System Tray                 |
-+--------------+--------------+
-               |
-               | IOCTL / Shared Textures
-               v
-+--------------+--------------+
-| GPDisplayDriver             |
-|                             |
-| UMDF / IddCx                |
-| Windows Virtual Display     |
-+-----------------------------+
++----------------------------------+
+|          ANDROID DEVICE          |
+|                                  |
+|     Kotlin / Jetpack Compose     |
+|                                  |
+|       H.264 MediaCodec           |
+|          Decoder                 |
+|                                  |
+|        mDNS Discovery            |
+|                                  |
++----------------+-----------------+
+                 |
+                 |
+       Local Network (UDP)
+        Control + Video
+                 |
+                 v
++----------------+-----------------+
+|          WINDOWS HOST            |
+|                                  |
+|          FloatScreen.exe         |
+|                                  |
+|           Rust + Slint           |
+|                                  |
+|      Display Management          |
+|      Frame Capture               |
+|      H.264 Encoding              |
+|      Network Streaming           |
+|      Session Management          |
+|      System Tray                 |
+|                                  |
++----------------+-----------------+
+                 |
+                 |
+          IOCTL / IPC
+                 |
+                 v
++----------------+-----------------+
+|       GPDisplayDriver            |
+|                                  |
+|            UMDF / IddCx          |
+|                                  |
+|      Windows Indirect Display    |
+|                                  |
+|       Virtual Monitor Output     |
+|                                  |
++----------------------------------+
+```
 
-Project Structure
-FloatScreen/
-├── Android/
-│   ├── app/
-│   ├── build.gradle.kts
-│   └── settings.gradle.kts
-├── Desktop/
-│   ├── src/
-│   ├── Cargo.toml
-│   └── Cargo.lock
-├── GPDisplay Driver/
-│   ├── Driver.cpp
-│   ├── Driver.h
-│   ├── SwapChainProcess.cpp
-│   ├── SwapChainProcess.h
-│   ├── GPDisplayIoctl.h
-│   ├── GPDisplayDriver.inf
-│   └── GPDisplayDriver.vcxproj
-├── Ouput files/
-│   ├── Driver Installer/
-│   │   ├── src/
-│   │   ├── Cargo.toml
-│   │   └── Cargo.lock
-│   └── FloatScreen.iss
-├── docs/
-│   ├── architecture.md
-│   ├── installation.md
-│   └── troubleshooting.md
-├── .gitignore
-├── LICENSE
-└── README.md
+## Requirements
 
-> Note: Local/ignored folders such as key/, Display Driver Control/, Desktop/target/, GPDisplay Driver/certs/, GPDisplay Driver/x64/, and compiled binaries (.apk, .exe) are intentionally excluded from Git.
-> 
-Requirements
-Windows
- * Windows 10 / 11 (64-bit).
- * Rust toolchain.
- * Visual Studio with C++ development tools.
- * Windows Driver Kit (WDK).
- * Windows SDK.
- * Inno Setup (for installer builds).
-Android
- * Android Studio.
- * Android SDK.
- * Kotlin.
- * Gradle.
-Network
- * Windows PC and Android device connected to the same local network.
- * UDP communication permitted by the network and Windows Firewall.
-Build Instructions
-1. Build the Virtual Display Driver
-Open GPDisplay Driver/GPDisplayDriver.vcxproj (or GPDisplay.sln) in Visual Studio:
- * Configuration: Release
- * Platform: x64
- * Ensure the driver is properly signed before installation.
-2. Build the Driver Installer
-cd "Ouput files/Driver Installer"
+### Windows
+
+- Windows 10 or Windows 11 (64-bit).
+- Rust toolchain and Cargo.
+- Visual Studio with C++ development tools.
+- Windows Driver Kit (WDK).
+- Windows SDK.
+- Inno Setup (required for installer builds).
+
+### Android
+
+- Android Studio.
+- Android SDK.
+- Kotlin development environment.
+- Gradle.
+
+### Network
+
+- Windows PC and Android device connected to the same local network.
+- UDP communication permitted by the network.
+- Appropriate Windows Firewall permissions.
+
+## Build Instructions
+
+### 1. Build the Virtual Display Driver
+
+Open the driver solution or project in Visual Studio:
+
+`GPDisplay Driver/GPDisplay.sln`
+
+Alternatively, open:
+
+`GPDisplay Driver/GPDisplayDriver.vcxproj`
+
+Configure the build:
+
+- Configuration: `Release`
+- Platform: `x64`
+
+Build the driver and verify that the generated driver package is complete.
+
+Ensure that the driver package has an appropriate signature before installation.
+
+### 2. Build the Driver Installer
+
+Navigate to the driver installer project directory and execute:
+
+```powershell
 cargo build --release
+```
+
+Check the driver installation utility:
+
+```powershell
 .\target\release\Driver_Installer.exe status
+```
 
-3. Build the Desktop Host
-cd Desktop
+### 3. Build the Windows Desktop Host
+
+Navigate to the desktop host project directory and execute:
+
+```powershell
 cargo build --release
-.\target\release\FloatScreen.exe
+```
 
-4. Build the Android Client
- * Open Android/ in Android Studio.
- * Sync the Gradle project.
- * Select the Android device.
- * Build and install the application.
-5. Build the Windows Installer
- * Open Ouput files/FloatScreen.iss.
- * Compile using the Inno Setup IDE or ISCC.
- * Verify all application, driver, certificate, and asset paths before compiling.
-Installation
- * Install Float Screen on the Windows PC using the Windows installer.
- * Install the Android application.
- * Connect both devices to the same Wi-Fi or LAN.
- * Open Float Screen on both devices.
- * Discover the Windows host automatically or enter its IP address manually.
- * Create a virtual display.
- * Start the streaming session.
-Driver Installation and Security
-The virtual display driver requires appropriate Windows driver signing and installation permissions.
- * Development: Use a properly configured test-signing environment, trust development certificates only when appropriate, and verify driver package integrity.
- * Installation: Run driver installation with administrator privileges.
- * Distribution: Use a compliant production driver-signing process for public releases.
-Troubleshooting
+Launch the application:
+
+```powershell
+.\target\release\FloatScreen.exe
+```
+
+### 4. Build the Android Application
+
+1. Open the `Android/` project directory in Android Studio.
+2. Synchronize the Gradle project.
+3. Select the appropriate Android build configuration.
+4. Connect an Android device or start an emulator.
+5. Build and install the application.
+
+### 5. Build the Windows Installer
+
+Open the Inno Setup script:
+
+`Ouput files/FloatScreen.iss`
+
+Compile the installer using the Inno Setup IDE or the Inno Setup command-line compiler (`ISCC`).
+
+Before compiling, verify that all application binaries, driver packages, certificates, and required assets are available at their configured locations.
+
+## Installation and Usage
+
+1. Install Float Screen on the Windows PC.
+2. Install the Android application.
+3. Connect both devices to the same Wi-Fi or LAN network.
+4. Launch Float Screen on Windows and Android.
+5. Discover the Windows host automatically using mDNS or connect using its IP address.
+6. Create a virtual display from the available display slots.
+7. Configure the required resolution and refresh rate.
+8. Enable the virtual display.
+9. Start the streaming session and use the Android device as a secondary monitor.
+
+## Driver Installation and Security
+
+Float Screen uses a Windows indirect display driver, which requires appropriate driver installation permissions and a valid signing configuration.
+
+**Development Environment**
+
+- Use an appropriately configured Windows driver development environment.
+- Use test-signed drivers only in authorized development environments.
+- Verify driver package integrity before installation.
+- Avoid trusting unknown or unverified certificates.
+
+**Installation**
+
+- Driver installation requires appropriate administrative privileges.
+- Verify the driver installation status before starting a display session.
+- Ensure that the installed driver package matches the intended Windows architecture.
+
+**Production Distribution**
+
+- Use Microsoft's applicable production driver-signing requirements.
+- Distribute verified driver packages.
+- Protect installation and update processes against unauthorized modifications.
+
+## Troubleshooting
+
 | Problem | Possible Solution |
 |---|---|
-| Driver fails to load | Check driver signing, WDK build output, and Device Manager. |
-| Android cannot discover PC | Check mDNS availability and network connectivity. |
-| Video does not appear | Verify UDP connectivity and streaming session state. |
-| Connection drops | Check Wi-Fi stability and firewall configuration. |
-| Build errors | Verify Rust, Android SDK, Visual Studio, and WDK versions. |
-| Installer fails | Verify administrator permissions and installation paths. |
-Development Status
-Float Screen is a multi-component Windows and Android project. Features and compatibility should be verified against the actual source code and tested builds before each release.
-License
-This project is licensed under the Apache License 2.0. See the LICENSE file for details.
-Author
-Ganith Pasindu — Developer and maintainer of Float Screen.
+| Driver fails to load | Verify driver signing, installation permissions, WDK build output, and Device Manager status. |
+| Android cannot discover the Windows host | Check mDNS availability, network configuration, and firewall permissions. |
+| Video stream does not appear | Verify UDP connectivity, display activation, and streaming session state. |
+| Connection frequently drops | Check Wi-Fi stability, network congestion, and firewall configuration. |
+| Virtual display cannot be created | Verify driver status and display configuration. |
+| Build errors occur | Check Rust, Cargo, Android SDK, Visual Studio, WDK, and Gradle configurations. |
+| Installer fails | Verify administrator permissions and configured installation paths. |
+
+## Development Status
+
+Float Screen is an actively developed, multi-component Windows and Android project.
+
+Its functionality depends on the integration of the Windows virtual display driver, desktop host, Android client, and local network communication.
+
+Compatibility, performance, and feature availability should be validated against the actual source code and tested builds before each release.
+
+## License
+
+This project is licensed under the **Apache License 2.0**.
+
+See the [LICENSE](LICENSE) file for complete license information.
+
+## Author
+
+**Ganith Pasindu**
+
+Developer and maintainer of Float Screen.
+
+---
