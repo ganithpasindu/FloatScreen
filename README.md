@@ -256,6 +256,12 @@ Its functionality depends on the integration of the Windows virtual display driv
 
 Compatibility, performance, and feature availability should be validated against the actual source code and tested builds before each release.
 
+## Downloads
+
+Download the latest version of Float Screen from the [GitHub Releases](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases) page.
+
+All available releases, including Windows installers and Android application packages, can be found in the Releases section.
+
 ## License
 
 This project is licensed under the **Apache License 2.0**.
