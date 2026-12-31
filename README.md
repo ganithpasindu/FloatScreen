@@ -258,7 +258,7 @@ Compatibility, performance, and feature availability should be validated against
 
 ## Downloads
 
-Download the latest version of Float Screen from the [GitHub Releases](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases) page.
+Download the latest version of Float Screen from the [GitHub Releases](https://github.com/ganithpasindu/FloatScreen/releases) page.
 
 All available releases, including Windows installers and Android application packages, can be found in the Releases section.
 
